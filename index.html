@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YourGoTo Number - Virtual Phone Numbers for Verification</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>📱 YourGoTo Number</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                </ul>
+                <div class="balance-section">
+                    <span id="balance-display" class="balance-amount">Balance: $0.00</span>
+                    <button class="btn-refresh" onclick="loadBalance()" title="Refresh Balance">🔄</button>
+                    <button class="btn-primary" onclick="showAddFunds()">💰 Add Funds</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Get Virtual Numbers for Telegram, WhatsApp & More</h2>
+                <p>Instant verification numbers from 150+ countries. Fast, reliable, and affordable.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary btn-large" onclick="scrollToSection('services')">Get Started</button>
+                    <button class="btn-secondary btn-large" onclick="scrollToSection('how-it-works')">Learn More</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services-section">
+        <div class="container">
+            <h2>Select Your Service</h2>
+            <p class="section-subtitle">Choose the platform you want to verify</p>
+            
+            <div class="service-filter">
+                <input type="text" id="service-search" placeholder="Search services..." onkeyup="filterServices()">
+            </div>
+
+            <div class="services-grid" id="services-grid">
+                <!-- Popular Services -->
+                <div class="service-card" data-service="telegram" onclick="selectService('telegram', 'Telegram')">
+                    <div class="service-icon">📱</div>
+                    <h3>Telegram</h3>
+                    <p>Get numbers for Telegram verification</p>
+                </div>
+                <div class="service-card" data-service="whatsapp" onclick="selectService('whatsapp', 'WhatsApp')">
+                    <div class="service-icon">💬</div>
+                    <h3>WhatsApp</h3>
+                    <p>Verify your WhatsApp account</p>
+                </div>
+                <div class="service-card" data-service="google" onclick="selectService('google', 'Google')">
+                    <div class="service-icon">🔍</div>
+                    <h3>Google</h3>
+                    <p>Google account verification</p>
+                </div>
+                <div class="service-card" data-service="facebook" onclick="selectService('facebook', 'Facebook')">
+                    <div class="service-icon">👤</div>
+                    <h3>Facebook</h3>
+                    <p>Facebook account verification</p>
+                </div>
+                <div class="service-card" data-service="instagram" onclick="selectService('instagram', 'Instagram')">
+                    <div class="service-icon">📸</div>
+                    <h3>Instagram</h3>
+                    <p>Instagram verification numbers</p>
+                </div>
+                <div class="service-card" data-service="twitter" onclick="selectService('twitter', 'Twitter/X')">
+                    <div class="service-icon">🐦</div>
+                    <h3>Twitter/X</h3>
+                    <p>Twitter account verification</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Country Selection Modal -->
+    <div id="country-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Country & Get Number</h2>
+                <span class="close" onclick="closeCountryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="selected-service-info">
+                    <p>Selected Service: <strong id="selected-service-name"></strong></p>
+                </div>
+                
+                <div class="country-filter">
+                    <input type="text" id="country-search" placeholder="Search countries..." onkeyup="filterCountries()">
+                </div>
+
+                <div class="countries-grid" id="countries-grid">
+                    <!-- Countries will be loaded dynamically -->
+                </div>
+
+                <div class="pricing-info" id="pricing-info">
+                    <!-- Pricing will be loaded here -->
+                </div>
+
+                <div class="number-options">
+                    <label>Max Price: $<input type="number" id="max-price" step="0.01" placeholder="Optional"></label>
+                </div>
+
+                <button class="btn-primary btn-large" id="get-number-btn" onclick="requestNumber()" disabled>
+                    Get Number Now
+                </button>
+
+                <div id="request-status" class="status-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Numbers Section -->
+    <section id="active-numbers" class="active-numbers-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Your Active Numbers</h2>
+                <button class="btn-secondary" onclick="refreshAllNumbers()">🔄 Refresh All</button>
+            </div>
+            <div id="active-numbers-list" class="numbers-list">
+                <p class="empty-state">No active numbers yet. Get started by selecting a service above!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="notification-toast"></div>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Choose Service</h3>
+                    <p>Select the platform you want to verify (Telegram, WhatsApp, etc.)</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Select Country</h3>
+                    <p>Choose your preferred country and see available numbers</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Get Number</h3>
+                    <p>Receive your virtual number instantly</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Receive SMS</h3>
+                    <p>Use the number for verification and get your code</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing-section">
+        <div class="container">
+            <h2>Simple Pricing</h2>
+            <p class="section-subtitle">Pay only for what you use. No subscriptions required.</p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free Numbers</h3>
+                    <div class="price">$0.00</div>
+                    <ul>
+                        <li>✓ Limited availability</li>
+                        <li>✓ Basic services</li>
+                        <li>✓ Selected countries</li>
+                        <li>✓ No credit card required</li>
+                    </ul>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="badge">Most Popular</div>
+                    <h3>Premium Numbers</h3>
+                    <div class="price">From $0.10</div>
+                    <ul>
+                        <li>✓ All services available</li>
+                        <li>✓ 150+ countries</li>
+                        <li>✓ Instant delivery</li>
+                        <li>✓ 24/7 support</li>
+                    </ul>
+                </div>
+                <div class="pricing-card">
+                    <h3>Bulk Orders</h3>
+                    <div class="price">Custom</div>
+                    <ul>
+                        <li>✓ Volume discounts</li>
+                        <li>✓ Priority support</li>
+                        <li>✓ API access</li>
+                        <li>✓ Dedicated account manager</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>YourGoTo Number</h3>
+                    <p>Your trusted source for virtual phone numbers worldwide.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 YourGoTo Number. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        .response {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        h1 { color: #6366f1; }
+        h2 { color: #333; border-bottom: 2px solid #6366f1; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 API Test & Debug Page</h1>
+    
+    <div class="test-section">
+        <h2>1. Test Server Connection</h2>
+        <button onclick="testConnection()">Test Connection</button>
+        <div id="connection-result" class="response"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Check Balance</h2>
+        <button onclick="checkBalance()">Get Balance</button>
+        <div id="balance-result" class="response"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Get Prices</h2>
+        <label>Service: 
+            <select id="price-service">
+                <option value="tg">Telegram (tg)</option>
+                <option value="wa">WhatsApp (wa)</option>
+                <option value="go">Google (go)</option>
+                <option value="fb">Facebook (fb)</option>
+                <option value="ig">Instagram (ig)</option>
+                <option value="tw">Twitter (tw)</option>
+            </select>
+        </label>
+        <label>Country: 
+            <select id="price-country">
+                <option value="0">Russia (0)</option>
+                <option value="1">Ukraine (1)</option>
+                <option value="6">Indonesia (6)</option>
+                <option value="16">USA (16)</option>
+                <option value="22">India (22)</option>
+            </select>
+        </label>
+        <button onclick="getPrices()">Get Prices</button>
+        <div id="prices-result" class="response"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Request Number</h2>
+        <label>Service: 
+            <select id="number-service">
+                <option value="tg">Telegram (tg)</option>
+                <option value="wa">WhatsApp (wa)</option>
+                <option value="go">Google (go)</option>
+                <option value="fb">Facebook (fb)</option>
+                <option value="ig">Instagram (ig)</option>
+            </select>
+        </label>
+        <label>Country: 
+            <select id="number-country">
+                <option value="0">Russia (0)</option>
+                <option value="1">Ukraine (1)</option>
+                <option value="6">Indonesia (6)</option>
+                <option value="16">USA (16)</option>
+                <option value="22">India (22)</option>
+            </select>
+        </label>
+        <label>Max Price (optional): 
+            <input type="number" id="max-price" step="0.01" placeholder="e.g. 1.00">
+        </label>
+        <button onclick="requestNumber()">Request Number</button>
+        <div id="number-result" class="response"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Check Activation Status</h2>
+        <label>Activation ID: 
+            <input type="text" id="activation-id" placeholder="e.g. 38496653">
+        </label>
+        <button onclick="checkStatus()">Check Status</button>
+        <div id="status-result" class="response"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        async function testConnection() {
+            const result = document.getElementById('connection-result');
+            result.textContent = 'Testing...';
+            result.className = 'response';
+            
+            try {
+                const response = await fetch(`${API_BASE}/test`);
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+                result.className = 'response success';
+            } catch (error) {
+                result.textContent = `Error: ${error.message}`;
+                result.className = 'response error';
+            }
+        }
+
+        async function checkBalance() {
+            const result = document.getElementById('balance-result');
+            result.textContent = 'Fetching balance...';
+            result.className = 'response';
+            
+            try {
+                const response = await fetch(`${API_BASE}/balance`);
+                const text = await response.text();
+                result.textContent = text;
+                result.className = text.includes('ACCESS_BALANCE') ? 'response success' : 'response error';
+            } catch (error) {
+                result.textContent = `Error: ${error.message}`;
+                result.className = 'response error';
+            }
+        }
+
+        async function getPrices() {
+            const result = document.getElementById('prices-result');
+            const service = document.getElementById('price-service').value;
+            const country = document.getElementById('price-country').value;
+            
+            result.textContent = 'Fetching prices...';
+            result.className = 'response';
+            
+            try {
+                const response = await fetch(`${API_BASE}/prices?service=${service}&country=${country}`);
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+                result.className = 'response success';
+            } catch (error) {
+                result.textContent = `Error: ${error.message}`;
+                result.className = 'response error';
+            }
+        }
+
+        async function requestNumber() {
+            const result = document.getElementById('number-result');
+            const service = document.getElementById('number-service').value;
+            const country = document.getElementById('number-country').value;
+            const maxPrice = document.getElementById('max-price').value;
+            
+            result.textContent = 'Requesting number...';
+            result.className = 'response';
+            
+            try {
+                const body = { service, country };
+                if (maxPrice) body.maxPrice = maxPrice;
+                
+                const response = await fetch(`${API_BASE}/get-number`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                
+                const text = await response.text();
+                result.textContent = text;
+                
+                if (text.includes('ACCESS_NUMBER')) {
+                    result.className = 'response success';
+                    const parts = text.split(':');
+                    alert(`Success!\nActivation ID: ${parts[1]}\nPhone Number: ${parts[2]}`);
+                } else {
+                    result.className = 'response error';
+                }
+            } catch (error) {
+                result.textContent = `Error: ${error.message}`;
+                result.className = 'response error';
+            }
+        }
+
+        async function checkStatus() {
+            const result = document.getElementById('status-result');
+            const activationId = document.getElementById('activation-id').value;
+            
+            if (!activationId) {
+                alert('Please enter an activation ID');
+                return;
+            }
+            
+            result.textContent = 'Checking status...';
+            result.className = 'response';
+            
+            try {
+                const response = await fetch(`${API_BASE}/status/${activationId}`);
+                const text = await response.text();
+                result.textContent = text;
+                
+                if (text.includes('STATUS_OK')) {
+                    result.className = 'response success';
+                    const code = text.split(':')[1];
+                    alert(`Code received: ${code}`);
+                } else if (text.includes('STATUS_WAIT')) {
+                    result.className = 'response';
+                } else {
+                    result.className = 'response error';
+                }
+            } catch (error) {
+                result.textContent = `Error: ${error.message}`;
+                result.className = 'response error';
+            }
+        }
+
+        // Auto-test connection on load
+        window.onload = () => {
+            testConnection();
+            checkBalance();
+        };
+    </script>
+</body>
+</html>
